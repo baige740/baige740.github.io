@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#175b49">
+  <title>修复日迹页面 · Daylog</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+      background: #edf4ee;
+      color: #153c31;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 78% 12%, rgba(201, 224, 205, .8), transparent 30%),
+        radial-gradient(circle at 12% 88%, rgba(221, 235, 221, .9), transparent 32%),
+        #edf4ee;
+    }
+    main {
+      width: min(560px, 100%);
+      padding: clamp(24px, 6vw, 40px);
+      border: 1px solid #d4e2da;
+      border-radius: 24px;
+      background: rgba(255, 254, 251, .96);
+      box-shadow: 0 24px 70px rgba(25, 65, 53, .14);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: #175b49;
+      color: #fffefb;
+      font: 700 24px/1 system-ui, sans-serif;
+    }
+    .brand strong {
+      display: block;
+      font: 700 22px/1.2 "Noto Serif SC", "Songti SC", serif;
+    }
+    .brand small {
+      display: block;
+      margin-top: 4px;
+      color: #729083;
+      font: 600 10px/1.2 system-ui, sans-serif;
+      letter-spacing: .16em;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #658b7d;
+      font: 650 12px/1.4 system-ui, sans-serif;
+      letter-spacing: .12em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 7vw, 38px);
+      line-height: 1.28;
+      letter-spacing: -.025em;
+    }
+    .copy {
+      margin: 16px 0;
+      color: #526b62;
+      font: 400 16px/1.85 system-ui, sans-serif;
+    }
+    .safety {
+      margin: 22px 0;
+      padding: 14px 16px;
+      border: 1px solid #d7e5dd;
+      border-radius: 14px;
+      background: #f4f8f5;
+      color: #45665a;
+      font: 500 14px/1.75 system-ui, sans-serif;
+    }
+    .status {
+      min-height: 54px;
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #eef4f0;
+      color: #365e50;
+      font: 600 14px/1.75 system-ui, sans-serif;
+    }
+    .status[data-state="success"] {
+      background: #e6f2e9;
+      color: #175b49;
+    }
+    .status[data-state="error"] {
+      background: #fff0ed;
+      color: #9b392b;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    button,
+    a {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      border: 1px solid #175b49;
+      border-radius: 13px;
+      background: #175b49;
+      color: #fffefb;
+      text-decoration: none;
+      font: 700 15px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    a.secondary {
+      border-color: #cbdad2;
+      background: #fffefb;
+      color: #174d3e;
+    }
+    button:disabled {
+      cursor: wait;
+      opacity: .58;
+    }
+    footer {
+      margin-top: 22px;
+      color: #7b9188;
+      font: 500 12px/1.7 system-ui, sans-serif;
+    }
+    @media (max-width: 430px) {
+      body {
+        align-items: start;
+        padding-top: max(18px, env(safe-area-inset-top));
+      }
+      main {
+        padding: 24px 20px;
+        border-radius: 20px;
+      }
+      .actions > * {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <span class="mark" aria-hidden="true">日</span>
+      <span>
+        <strong>日迹</strong>
+        <small>DAYLOG · PAGE RECOVERY</small>
+      </span>
+    </div>
+    <p class="eyebrow">页面缓存修复</p>
+    <h1>让日迹重新打开</h1>
+    <p class="copy">这个页面会移除手机上旧的页面脚本缓存，再从网络载入最新版。适用于打开后空白、停在加载画面或更新后一直没有变化的情况。</p>
+    <p class="safety">不会清理浏览器中的日记、草稿、照片、账目、账号密码或恢复码。修复过程只处理日迹的页面缓存和 Service Worker。</p>
+    <div class="status" id="status" role="status" aria-live="polite" data-state="working">正在检查旧页面缓存…</div>
+    <div class="actions">
+      <button id="repair" type="button">重新修复</button>
+      <a class="secondary" id="open-daylog" href="./?recovered=1">返回日迹</a>
+    </div>
+    <footer>修复完成后会自动返回日迹。如果仍然空白，请不要删除网站数据，先换用下方备用网址。</footer>
+    <div class="actions">
+      <a class="secondary" href="https://baige740.github.io/daylog/?recovered=1">打开 GitHub Pages 备用入口</a>
+    </div>
+  </main>
+  <script>
+    const statusElement = document.getElementById("status");
+    const repairButton = document.getElementById("repair");
+    const openLink = document.getElementById("open-daylog");
+    const automatic = new URLSearchParams(location.search).get("auto") === "1";
+
+    function setStatus(message, state = "working") {
+      statusElement.textContent = message;
+      statusElement.dataset.state = state;
+    }
+
+    function withTimeout(promise, milliseconds, label) {
+      let timer;
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(label + "超时")), milliseconds);
+        }),
+      ]).finally(() => clearTimeout(timer));
+    }
+
+    async function repairPage() {
+      repairButton.disabled = true;
+      setStatus("正在移除旧页面缓存…");
+      const failures = [];
+
+      try {
+        if ("serviceWorker" in navigator) {
+          const registrations = await withTimeout(
+            navigator.serviceWorker.getRegistrations(),
+            5000,
+            "读取 Service Worker",
+          );
+          await withTimeout(
+            Promise.all(registrations.map(registration => registration.unregister())),
+            5000,
+            "移除 Service Worker",
+          );
+        }
+      } catch (error) {
+        failures.push("Service Worker：" + (error?.message || error));
+      }
+
+      try {
+        if ("caches" in globalThis) {
+          const keys = await withTimeout(caches.keys(), 5000, "读取页面缓存");
+          await withTimeout(
+            Promise.all(keys
+              .filter(key => key.startsWith("daylog-shell-") || key.startsWith("daylog-"))
+              .map(key => caches.delete(key))),
+            5000,
+            "清理页面缓存",
+          );
+        }
+      } catch (error) {
+        failures.push("页面缓存：" + (error?.message || error));
+      }
+
+      let version = "";
+      try {
+        const response = await withTimeout(
+          fetch("./version.js?repair=" + Date.now(), {
+            cache: "no-store",
+            credentials: "same-origin",
+          }),
+          5000,
+          "检查最新版",
+        );
+        if (response.ok) {
+          const source = await response.text();
+          version = source.match(/\bappVersion\s*=\s*['"]([^'"]+)['"]/)?.[1] || "";
+        }
+      } catch {
+        // A version readout is useful but not required for the repair itself.
+      }
+
+      const target = new URL("./", location.href);
+      target.searchParams.set("recovered", version || Date.now().toString());
+      openLink.href = target.toString();
+
+      if (failures.length) {
+        setStatus("部分缓存未能清理：" + failures.join("；") + "。请点击“重新修复”再试一次。", "error");
+        repairButton.disabled = false;
+        return;
+      }
+
+      setStatus("页面缓存已清理，记录仍安全保存在这台设备的浏览器中。" + (version ? "正在载入 " + version + "…" : "正在重新载入…"), "success");
+      if (automatic) {
+        setTimeout(() => location.replace(target.toString()), 700);
+      }
+    }
+
+    repairButton.addEventListener("click", repairPage);
+    repairPage();
+  </script>
+</body>
+</html>
