@@ -1,4 +1,4 @@
-const CACHE = "daylog-shell-v55";
+const CACHE = "daylog-shell-v56";
 const NETWORK_TIMEOUT = 3500;
 const SHELL_FILES = [
   "./",
